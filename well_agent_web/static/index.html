@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="本地井数据与数值模拟工作台。导入生产数据和模型，运行 OPM，查看真实输出。">
+  <title>井数据助手</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/chat-layout.css">
+</head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 4 3 5-7"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18"/><rect x="4" y="7" width="6" height="4" rx="1"/><rect x="14" y="13" width="6" height="4" rx="1"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></symbol>
+</defs></svg>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="对话历史">
+    <div class="history-heading">对话历史</div>
+    <div id="history-list" class="history-list"><p class="sidebar-empty">暂无对话</p></div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><button class="icon-button history-toggle" aria-label="收起或展开对话历史"><svg><use href="#i-panel"/></svg></button><strong id="task-title">新对话</strong></div>
+      <div class="topbar-actions"><button class="button-quiet" id="new-task"><svg><use href="#i-plus"/></svg>新对话</button><button class="icon-button" id="settings-button" title="模型设置" aria-label="模型设置"><svg><use href="#i-settings"/></svg></button></div>
+    </header>
+
+    <div class="workbench">
+      <section class="conversation-pane" aria-label="与大模型对话">
+        <div class="chat-connection-bar"><span id="assistant-mode">DeepSeek · 未连接</span><button class="text-link" id="connect-model">连接模型</button></div>
+        <div class="conversation-scroll" id="conversation-scroll">
+          <div class="welcome" id="welcome"><h1>有什么可以帮你？</h1><p>聊聊井数据，或一起开始一次模拟。</p></div>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <div class="reply-pending hidden" id="reply-pending" role="status"><span></span>DeepSeek 正在回复…</div>
+        </div>
+        <div class="composer-container">
+          <div class="composer" id="composer">
+            <div id="file-list" class="attachment-list" aria-label="当前对话附件"></div>
+            <textarea id="chat-input" rows="3" placeholder="向 DeepSeek 提问，或将井数据拖到这里…" aria-label="聊天消息"></textarea>
+            <div class="composer-footer"><button class="icon-button" id="attach-button" title="添加文件" aria-label="添加文件"><svg><use href="#i-plus"/></svg></button><button class="icon-button" id="file-library" title="选择已有文件" aria-label="选择已有文件"><svg><use href="#i-folder"/></svg></button><button class="composer-model" id="composer-model">连接 DeepSeek<svg><use href="#i-chevron"/></svg></button><button class="send-button" id="send-button">发送</button></div>
+          </div>
+          <p class="composer-hint"><span>支持拖拽文件 · Enter 发送</span><span id="connection-hint">连接模型后开始对话</span></p>
+        </div>
+      </section>
+
+      <section class="visualization-pane" aria-label="数据可视化">
+        <div class="pane-toolbar visualization-toolbar"><div class="visual-tabs"><button class="visual-tab active" data-tab="charts">可视化</button><button class="visual-tab" data-tab="data">数据预览</button><button class="visual-tab" data-tab="logs">运行日志</button></div><button class="icon-button" id="expand-visualization" title="展开可视化" aria-label="展开可视化"><svg><use href="#i-expand"/></svg></button></div>
+        <div class="fit-actions"><button class="button-secondary" id="fit-button">历史拟合</button><button class="button-secondary" id="append-button">追加数据</button></div><div class="simulation-model" id="simulation-model">SPE1 示例储层</div><div class="simulation-actions"><span class="engine-state" id="engine-state"><span class="state-dot"></span>正在连接 OPM</span><div><button class="button-quiet" id="parameters-button"><svg><use href="#i-sliders"/></svg>模拟参数</button><button class="button-primary" id="run-button"><svg><use href="#i-play"/></svg>运行模拟</button></div></div>
+        <div class="visual-scroll">
+          <div id="view-charts">
+            <div class="analysis-heading"><div><h2 id="analysis-title">井动态分析</h2></div><div class="analysis-selectors"><select id="well-select" aria-label="选择井"><option value="">未选择井</option></select><button class="icon-button" id="download-results" title="导出模拟曲线" aria-label="导出模拟曲线" disabled><svg><use href="#i-download"/></svg></button></div></div>
+            <div class="metrics-row"><div class="metric"><span>数据点</span><strong id="metric-points">—</strong><small id="metric-points-note">等待导入</small></div><div class="metric"><span>时间范围</span><strong id="metric-days">—</strong><small id="metric-days-note">天</small></div><div class="metric"><span>累计产油</span><strong id="metric-cumulative">—</strong><small id="metric-cumulative-note">模拟完成后显示</small></div></div>
+            <section id="fit-panel" class="fit-panel hidden"><div class="fit-panel-heading"><strong id="fit-title">历史拟合</strong><button class="text-link" id="fit-report">下载报告</button></div><p id="fit-description"></p><div id="fit-metrics" class="fit-metrics"></div></section>
+            <div class="chart-section"><div class="chart-topline"><div class="chart-series-tabs" id="series-tabs"><button class="series-tab active" data-series="oil">产油量</button><button class="series-tab" data-series="pressure">井底压力</button></div><div class="range-control" id="range-control"><button data-range="30">30天</button><button data-range="90">90天</button><button class="active" data-range="all">全部</button></div></div><div class="chart-meta"><span id="chart-unit">产油量</span><div id="chart-legend" class="chart-legend"><span><i class="legend-observed"></i>输入数据</span><span><i class="legend-simulated"></i>OPM 模拟</span></div></div><div class="chart-wrap" id="chart-wrap"><svg id="main-chart" role="img" aria-label="生产动态曲线" tabindex="0"></svg><div id="chart-tooltip" class="chart-tooltip hidden"></div><div class="chart-empty" id="chart-empty"><span class="empty-chart-icon"><svg><use href="#i-chart"/></svg></span><strong>数据，会在这里变得直观。</strong><span>导入井数据后预览曲线<br>运行模拟后查看 OPM 计算结果</span></div></div><div class="chart-bottomline"><span id="chart-source">暂无数据源</span><span id="chart-x-label">时间 / 天</span></div></div>
+            <div class="run-panel"><div class="run-panel-heading"><span class="run-icon"><svg><use href="#i-play"/></svg></span><strong>模拟进程</strong><span id="run-state-label" class="run-status-pill">待运行</span></div><div class="run-steps"><div class="run-step" data-step="upload"><span></span>数据就绪</div><i></i><div class="run-step" data-step="prepare"><span></span>准备模型</div><i></i><div class="run-step" data-step="solve"><span></span>OPM 求解</div><i></i><div class="run-step" data-step="complete"><span></span>结果可视化</div></div><p id="run-description">准备好数据与模型后，即可开始第一次模拟。</p><div class="run-details hidden" id="run-details"></div></div>
+            <div class="workspace-note"><svg><use href="#i-info"/></svg><p id="workspace-note">生产记录用于构造井控或结果对比，储层参数来自所选模型。示例储层不代表真实井的地质条件。</p></div>
+          </div>
+          <div id="view-data" class="hidden data-view"><div class="analysis-heading"><div><h2>原始数据预览</h2></div><button class="button-secondary" id="mapping-button">字段与单位</button></div><div id="data-preview" class="data-preview"><div class="quiet-empty">导入表格或测井文件后，这里会显示原始记录。</div></div></div>
+          <div id="view-logs" class="hidden logs-view"><div class="analysis-heading"><div><h2>运行日志</h2></div><button class="button-secondary" id="refresh-log">刷新</button></div><pre id="log-content">尚未启动模拟。运行后，这里显示 OPM 的实际日志。</pre></div>
+        </div>
+        <footer class="statusbar"><span><span class="connection-dot"></span><span id="footer-status">本地工作空间</span></span><span>本地运行</span></footer>
+      </section>
+    </div>
+  </main>
+</div>
+
+<input type="file" id="file-input" multiple hidden>
+<div class="global-drop-overlay hidden" id="global-drop-overlay"><div><svg><use href="#i-upload"/></svg><h2>释放文件，开始分析。</h2><p>井数据、模型与工程附件都可以放在这里</p></div></div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<dialog id="parameters-dialog" class="dialog"><form id="parameters-form"><div class="dialog-heading"><div><h2>模拟参数</h2></div><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><label class="form-label">储层模型<select id="model-select"><option value="spe1">SPE1 示例储层</option><option value="uploaded">使用已上传的 DATA 模型</option></select></label><label class="form-label hidden" id="deck-select-label">主 DATA 文件<select id="deck-select"></select></label><div id="spe1-parameters"><p class="form-note">使用 SPE1 的网格和流体模型。生产数据可映射到 PROD 井的井控。</p><div class="form-grid"><label class="form-label">模拟时长<span class="input-unit"><input id="param-days" type="number" value="90" min="0.01" max="3650" step="any"><span>天</span></span></label><label class="form-label">渗透率倍率<span class="input-unit"><input id="param-perm" type="number" value="1" min="0.01" max="100" step="any"><span>×</span></span></label><label class="form-label">孔隙度<span class="input-unit"><input id="param-poro" type="number" value="0.3" min="0.01" max="0.8" step="0.01"><span>分数</span></span></label><label class="form-label">采油井最低压力<span class="input-unit"><input id="param-bhp" type="number" value="1000" min="14.7" max="4800" step="any"><span>psia</span></span></label></div></div><label class="checkbox-label"><input type="checkbox" id="auto-run" checked>导入可运行数据后自动开始模拟</label><div class="dialog-actions"><button type="button" class="button-secondary close-dialog">取消</button><button type="submit" class="button-primary">保存参数</button></div></form></dialog>
+
+<dialog id="mapping-dialog" class="dialog"><form id="mapping-form"><div class="dialog-heading"><div><h2>确认字段与单位</h2></div><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><p class="form-note">正确的时间列和单位，让输入数据与模拟结果保持一致。时间从首条有效记录起算。</p><label class="form-label hidden" id="map-sheet-label">Excel 工作表<select id="map-sheet"></select></label><div class="form-grid"><label class="form-label">时间 / 日期列<select id="map-time"></select></label><label class="form-label">时间格式<select id="map-time-unit"><option value="days">相对时间（天）</option><option value="date">日期</option></select></label><label class="form-label">井名列<select id="map-well"></select></label><label class="form-label">产油率列<select id="map-oil"></select></label><label class="form-label">产油率单位<select id="map-oil-unit"><option value="">请选择单位</option><option value="m3/day">m³ / 天</option><option value="STB/day">STB / 天</option></select></label><label class="form-label">井底压力列<select id="map-pressure"></select></label><label class="form-label">压力单位<select id="map-pressure-unit"><option value="">请选择单位</option><option value="bar">bar</option><option value="MPa">MPa</option><option value="psi">psia</option></select></label><label class="form-label">含水率列<select id="map-water-cut"></select></label></div><div class="dialog-actions"><button type="button" class="button-secondary close-dialog">取消</button><button type="submit" class="button-primary">确认映射</button></div></form></dialog>
+
+<dialog id="settings-dialog" class="dialog"><form id="settings-form"><div class="dialog-heading"><div><h2>工作空间设置</h2></div><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div class="settings-provider"><span class="provider-icon">D</span><div><strong>DeepSeek</strong><span>连接后，可通过对话调用模拟工具</span></div><span id="provider-status" class="mode-pill">未连接</span></div><label class="form-label">API Key<input type="password" id="api-key" autocomplete="off" placeholder="在本机输入你的 DeepSeek 密钥"></label><label class="form-label">模型名称<input type="text" id="model-name-input" value="deepseek-flash"></label><p class="form-note">密钥仅保留在本地服务的内存中。文件导入、绘图和按钮运行 OPM 不需要密钥。</p><div class="dialog-actions"><button type="button" class="button-secondary close-dialog">取消</button><button type="submit" class="button-primary">保存连接</button></div></form></dialog>
+<dialog id="files-dialog" class="dialog files-dialog"><div class="dialog-heading"><h2>选择已有文件</h2><button class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="library-list" class="file-list"></div><div class="dialog-actions"><button class="button-secondary" id="load-example">使用示例井数据</button><button class="button-secondary" id="download-template">下载模板</button></div></dialog>
+<dialog id="fit-dialog" class="dialog"><form id="fit-form"><div class="dialog-heading"><h2>历史拟合与增量更新</h2><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><p class="form-note">SPE1 示例储层：产油率作为井控，以独立井底压力拟合渗透率倍率。新增数据要延续历史时间轴。</p><label class="form-label">历史数据<select id="fit-base"></select></label><label class="form-label">新增片段<select id="fit-append"><option value="">不追加，先拟合历史</option></select></label><label class="form-label">拟合井<select id="fit-well"></select></label><div class="form-grid"><label class="form-label">倍率下限<input type="number" id="fit-min" value="0.1" min="0.01" max="100" step="any" required></label><label class="form-label">倍率上限<input type="number" id="fit-max" value="5" min="0.01" max="100" step="any" required></label><label class="form-label">最多 OPM 试算次数<input type="number" id="fit-budget" value="12" min="7" max="24" step="1" required></label></div><p id="fit-preview" class="form-note">旧数据全部保留；每次候选参数会从初始时刻重算。</p><div class="dialog-actions"><button type="button" class="button-secondary close-dialog">取消</button><button type="submit" class="button-primary" id="fit-submit">开始拟合</button></div></form></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

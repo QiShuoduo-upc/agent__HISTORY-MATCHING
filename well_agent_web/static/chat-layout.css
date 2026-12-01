@@ -1,0 +1,133 @@
+/* 对话优先：左侧只有历史，中间聊天，右侧展示数据与求解结果。 */
+:root { --sidebar: 224px; }
+.app-shell { min-height: 580px; }
+.sidebar { padding: 30px 12px 20px; background: #f7f7f7; }
+.history-heading { padding: 0 14px 24px; font-size: 14px; font-weight: 550; color: #555; }
+.history-list { overflow-y: auto; min-height: 0; gap: 3px; scrollbar-width: thin; }
+.history-group { color: #999; font-size: 12px; padding: 17px 14px 8px; }
+.history-item { min-height: 39px; padding: 10px 14px; font-size: 14px; color: #555; }
+.history-item.selected { background: #eaeaea; color: #171717; }
+.sidebar-empty { font-size: 13px; color: #999; padding: 8px 14px; }
+.topbar { height: 64px; padding: 0 24px; }
+.breadcrumb { gap: 12px; }
+.breadcrumb strong { max-width: 480px; font-size: 14px; color: #555; }
+.topbar-actions { gap: 20px; }
+.topbar-actions .button-quiet { color: #555; }
+.history-toggle { display: flex; }
+.workbench { grid-template-columns: minmax(360px, 55%) minmax(340px, 1fr); }
+.conversation-pane { background: #fff; }
+.chat-connection-bar { display: flex; align-items: center; justify-content: space-between; height: 49px; flex-shrink: 0; padding: 0 28px; font-size: 13px; color: #777; }
+.chat-connection-bar .text-link { font-size: 12px; color: #888; }
+.conversation-scroll { display: flex; flex-direction: column; padding: 12px 34px 28px; overflow-y: auto; }
+.welcome { margin: auto 0; padding: 32px 0 70px; text-align: center; }
+.welcome h1 { font-size: clamp(25px, 2.1vw, 33px); font-weight: 550; letter-spacing: -.6px; margin: 0 0 15px; }
+.welcome p { font-size: 14px; color: #999; line-height: 1.8; margin: 0; }
+.messages { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 0 0; }
+.message { font-size: 16px; line-height: 1.9; margin: 0 0 30px; }
+.message.user { width: fit-content; max-width: 90%; margin-left: auto; padding: 11px 17px; border-radius: 17px 17px 5px 17px; background: #f3f3f3; }
+.message-role { font-size: 12px; font-weight: 500; color: #888; margin-bottom: 9px; }
+.message.tool { background: transparent; border: 0; border-left: 2px solid #eee; padding: 4px 0 4px 13px; font-size: 13px; color: #888; border-radius: 0; }
+.message.tool .message-role { color: #aaa; }
+.message.error { font-size: 14px; }
+.reply-pending { padding: 0 0 20px; font-size: 13px; color: #888; display: flex; align-items: center; gap: 8px; }
+.reply-pending span { width: 6px; height: 6px; border-radius: 50%; background: #777; animation: pulse 1.2s infinite; }
+.composer-container { padding: 16px 28px 22px; }
+.composer { max-width: 760px; margin: 0 auto; border-radius: 17px; padding: 13px 13px 9px; box-shadow: 0 2px 14px #00000002; }
+.composer textarea { height: 75px; font-size: 15px; padding: 5px 5px 0; }
+.composer-footer { margin-top: 4px; gap: 6px; }
+.composer-model { font-size: 12px; color: #777; }
+.send-button { border-radius: 9px; height: 32px; padding: 0 12px; font-size: 13px; }
+.composer-hint { max-width: 760px; margin: 10px auto 0; font-size: 11px; color: #aaa; }
+.attachment-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow-y: auto; }
+.attachment-list:empty { display: none; }
+.attachment-chip { display: flex; align-items: center; gap: 6px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fafafa; padding: 7px 10px; max-width: 220px; color: #777; font-size: 12px; margin-bottom: 7px; }
+.attachment-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-chip svg { width: 14px; height: 14px; }
+.attachment-chip.selected { border-color: #aaa; background: #f5f5f5; color: #333; }
+.simulation-model { padding: 19px 25px 0; font-size: 12px; color: #999; }
+.simulation-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 25px 19px; border-bottom: 1px solid #eee; }
+.simulation-actions>div { display: flex; align-items: center; gap: 16px; }
+.simulation-actions .engine-state { display: flex; font-size: 12px; }
+.simulation-actions .button-primary,.simulation-actions .button-quiet { font-size: 12px; height: 32px; }
+.visualization-toolbar { padding: 0 25px; height: 49px; }
+.visual-tabs { gap: 22px; }
+.visual-tab { font-size: 13px; }
+.visual-scroll { padding: 25px; }
+.analysis-heading h2 { font-size: 21px; margin: 0; }
+.metrics-row { margin-top: 27px; }
+.metric>span { font-size: 13px; }
+.metric strong { font-size: 27px; }
+.metric small { font-size: 11px; }
+.chart-wrap { height: 290px; }
+.chart-bottomline { overflow-wrap: anywhere; }
+.statusbar { padding: 0 25px; }
+.library-file { display: flex; align-items: center; text-align: left; width: 100%; gap: 12px; padding: 13px 12px; background: #fff; border: 1px solid #e8e8e8; border-radius: 9px; }
+.library-file:hover { background: #f8f8f8; }
+.library-file>span { min-width: 0; overflow-wrap: anywhere; }
+.library-file strong { display: block; font-size: 14px; font-weight: 500; }
+.library-file small { display: block; color: #999; font-size: 12px; margin-top: 5px; }
+.files-dialog { width: min(600px, calc(100vw - 32px)); }
+.files-dialog h2 { margin: 0; font-size: 20px; }
+.sidebar-collapsed .workspace { grid-column: 2; }
+@media(min-width:1600px) {
+  :root { --sidebar: 240px; }
+  .workbench { grid-template-columns: minmax(500px, 56%) minmax(420px, 1fr); }
+  .conversation-scroll { padding: 25px 55px; }
+  .composer-container { padding: 18px 46px 25px; }
+  .chart-wrap { height: 350px; }
+}
+@media(max-width:1180px) {
+  :root { --sidebar: 190px; }
+  .workbench { grid-template-columns: minmax(340px, 53%) minmax(300px, 1fr); }
+  .conversation-scroll { padding: 12px 25px 25px; }
+  .composer-container { padding: 15px 20px 18px; }
+  .simulation-actions,.visualization-toolbar,.visual-scroll { padding-left: 18px; padding-right: 18px; }
+  .simulation-actions .engine-state { font-size: 11px; }
+  .simulation-actions>div { gap: 10px; }
+  .visual-tabs { gap: 17px; }
+  .composer-hint>span { display: inline; }
+  #connection-hint { display: none; }
+}
+@media(max-width:930px) {
+  :root { --sidebar: 0px; }
+  .sidebar { display: none; }
+  .history-open .sidebar { display: flex; position: fixed; inset: 64px auto 0 0; width: 250px; z-index: 20; border-right: 1px solid #ddd; box-shadow: 12px 0 36px #0000000a; }
+  .history-open .history-list { flex: 1; }
+  .breadcrumb strong { max-width: 320px; }
+}
+@media(max-width:760px) {
+  .app-shell { height: auto; min-height: 100dvh; }
+  .workspace { overflow: visible; }
+  .workbench { display: flex; flex-direction: column; }
+  .conversation-pane { min-height: calc(100dvh - 64px); max-height: calc(100dvh - 64px); border-right: 0; }
+  .conversation-scroll { overflow-y: auto; }
+  .chat-connection-bar { padding: 0 22px; }
+  .topbar { padding: 0 15px; }
+  .breadcrumb strong { max-width: 160px; }
+  .topbar-actions { gap: 12px; }
+  .topbar-actions .button-quiet { font-size: 12px; }
+  .composer-container { padding: 12px 18px 20px; }
+  .welcome h1 { font-size: 27px; }
+  .visualization-pane { min-height: 730px; border-top: 1px solid #e5e5e5; }
+  .visual-scroll { overflow: visible; padding: 24px; }
+  .simulation-actions { padding: 10px 24px 17px; }
+  .simulation-model { padding: 17px 24px 0; }
+  .visualization-toolbar { padding: 0 24px; }
+  .focus-visualization .visualization-pane { min-height: calc(100dvh - 64px); }
+}
+
+/* 拟合结果和普通模拟并列，保留清晰的参数与误差来源。 */
+.fit-actions{display:flex;gap:8px;padding:15px 25px 0;flex-wrap:wrap}
+.fit-actions button{height:31px;font-size:12px;background:#fafafa}
+.fit-panel{border:1px solid #dedede;background:#fafafa;border-radius:10px;padding:15px;margin:20px 0 8px}
+.fit-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.fit-panel-heading button{font-size:12px}
+.fit-panel>p{font-size:12px;line-height:1.8;color:#777;white-space:pre-line;margin:12px 0}
+.fit-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;color:#777}
+.fit-metrics>div>span,.fit-metrics>div>strong{display:block}
+.fit-metrics strong{font-size:14px;font-weight:500;color:#222;margin-top:4px}
+.fit-metrics .fit-parameter,.fit-metrics>small{grid-column:1/-1}
+.fit-metrics>small{font-size:11px;line-height:1.8;color:#999}
+.busy .fit-actions{opacity:.4;pointer-events:none}
+@media(max-width:1180px){.fit-actions{padding-left:18px;padding-right:18px}}
+@media(max-width:760px){.fit-actions{padding-left:24px;padding-right:24px}}
