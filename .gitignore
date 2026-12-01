@@ -1,0 +1,27 @@
+.env
+.env.*
+!.env.example
+.venv/
+.venv*/
+.python/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+outputs/
+tmp/
+desktop_integration/*.exe
+well_agent_web/storage/
+*.log
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# 本地环境说明与学习笔记不属于 Agent 源码。
+环境管理/
+学习LangGraph/
